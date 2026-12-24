@@ -87,6 +87,59 @@ def add_document():
     except Exception as e:
         db.session.rollback()
         return {"error":str(e)},500   
-         
+@app.route("/documents/<int:id>",methods=["PUT"])
+def update_document(id):
+    data=request.get_json()
+    name = data.get("name")
+    category = data.get("category")
+    issue_date = data.get("issue_date")
+    expiry_date = data.get("expiry_date")
+    
+    try:
+        query=text("""
+            UPDATE documents
+            SET name = :name, category = :category, issue_date = :issue_date, expiry_date = :expiry_date
+            WHERE id= :id RETURNING id
+                   """)
+        
+        result=db.session.execute(query,{
+            "name": name,
+            "category": category,
+            "issue_date": issue_date,
+            "expiry_date": expiry_date,
+            "id": id
+        })
+        updated_id=result.scalar_one_or_none()
+        
+        if updated_id is None:
+            db.session.rollback()
+            return {"message": "Document not found"}, 404
+        db.session.commit()
+        return {"message": "Document updated successfully!"}, 200
+
+    except Exception as e:
+        db.session.rollback()
+        return {"error": str(e)}, 500
+
+@app.route("/documents/<int:id>",methods=["DELETE"])
+def delete_document(id):
+    try:
+        query=text("""
+            DELETE FROM documents
+            WHERE id = :id
+            RETURNING id    
+                """)
+        result=db.session.execute(query,{"id": id})
+        deleted_id=result.scalar_one_or_none()
+        
+        if deleted_id is None:
+            db.session.rollback()
+            return {"message":"Document not found"},404
+        db.session.commit()
+        return {"message":"Document deleted successfully!"},200
+    except Exception as e:
+        db.session.rollback()
+        return {"error":str(e)},500
+    
 if __name__ == "__main__":
     app.run(debug=True)
