@@ -12,7 +12,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
 from sqlalchemy.engine import URL
 import os
-
+from file_routes import file_bp
 load_dotenv()
 
 app=Flask(__name__)
@@ -87,6 +87,7 @@ def add_document():
     except Exception as e:
         db.session.rollback()
         return {"error":str(e)},500   
+
 @app.route("/documents/<int:id>",methods=["PUT"])
 def update_document(id):
     data=request.get_json()
@@ -140,6 +141,10 @@ def delete_document(id):
     except Exception as e:
         db.session.rollback()
         return {"error":str(e)},500
-    
+
+UPLOAD_FOLDER = "uploads"
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+app.register_blueprint(file_bp)
 if __name__ == "__main__":
     app.run(debug=True)
