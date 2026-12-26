@@ -114,3 +114,166 @@
   color: #8993a8;
   font-size: 12px;
 }
+
+.documents-section {
+  margin-top: 40px;
+}
+
+.documents-section h2 {
+  color: #172033;
+  margin-bottom: 8px;
+}
+
+.documents-section > p {
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.table-container {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e8eaf0;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th, td {
+  padding: 18px 20px;
+  border-bottom: 1px solid #e8eaf0;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+th {
+  color: #737d90;
+  font-weight: 500;
+  background: #fafbfc;
+}
+
+td {
+  color: #172033;
+}
+
+.status {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.valid {
+  background: #e0f7ed;
+  color: #16845b;
+}
+
+.expiring-soon {
+  background: #fff2d6;
+  color: #a66a00;
+}
+
+.expired {
+  background: #ffe4e4;
+  color: #c03939;
+}
+
+.view-btn,
+.delete-btn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  margin-right: 12px;
+  font-size: 13px;
+}
+
+.view-btn {
+  color: #2674d9;
+}
+
+.delete-btn {
+  color: #d64545;
+}
+
+
+.form-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 10;
+}
+
+.document-form {
+  background: white;
+  width: 450px;
+  max-width: 100%;
+  padding: 30px;
+  border-radius: 14px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.form-header button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.document-form form {
+  display: flex;
+  flex-direction: column;
+}
+
+.document-form label {
+  margin-bottom: 8px;
+  margin-top: 15px;
+  font-size: 14px;
+  color: #172033;
+}
+
+.document-form input,
+.document-form select {
+  padding: 12px;
+  border: 1px solid #dce0e8;
+  border-radius: 7px;
+  font-size: 14px;
+  width: 100%;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.cancel-btn,
+.submit-btn {
+  padding: 11px 16px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  background: #edf0f5;
+  color: #172033;
+}
+
+.submit-btn {
+  background: #172033;
+  color: white;
+}
