@@ -3,26 +3,18 @@
 # import os
 
 # file_bp = Blueprint("files", __name__, url_prefix="/api/files")
-
 # @file_bp.route("/upload/<int:document_id>", methods=["POST"])
 # def upload_file(document_id):
 #     print(request.files.keys())
 #     if "file" not in request.files:
 #         return {"error": "No file provided"}, 400
-
 #     file = request.files["file"]
-
 #     if file.filename == "":
 #         return {"error": "No file selected"}, 400
-
 #     filename = secure_filename(file.filename)
-
 #     upload_folder = current_app.config["UPLOAD_FOLDER"]
-
 #     file_path = os.path.join(upload_folder, filename)
-
 #     file.save(file_path)
-
 #     return {
 #         "message": "File uploaded successfully!",
 #         "filename": filename
@@ -38,24 +30,17 @@ file_bp = Blueprint("files", __name__, url_prefix="/api/files")
 
 @file_bp.route("/upload/<int:document_id>", methods=["POST"])
 def upload_file(document_id):
-
     if "file" not in request.files:
         return {"error": "No file provided"}, 400
-
     file = request.files["file"]
-
     if file.filename == "":
         return {"error": "No file selected"}, 400
-
     filename = secure_filename(file.filename)
-
     upload_folder = current_app.config["UPLOAD_FOLDER"]
-
     file_path = os.path.join(upload_folder, filename)
-
+    
     # Access the existing database object
     db = current_app.extensions["sqlalchemy"]
-
     try:
         # Check whether document exists
         check_query = text("""

@@ -146,5 +146,64 @@ UPLOAD_FOLDER = "uploads"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.register_blueprint(file_bp)
+
+@app.route("/documents/expire",methods=["GET"])
+def get_expire_status():
+    try:
+        query=text("""
+                SELECT *,
+                CASE
+                    WHEN expiry_date < CURRENT_DATE
+                        THEN 'Expired'
+
+                    WHEN expiry_date <= CURRENT_DATE + INTERVAL '30 days'
+                        THEN 'Expiring Soon'
+
+                    ELSE 'Active'
+                END AS status
+            FROM documents
+            ORDER BY expiry_date ASC   
+                   """)
+        result=db.sessin.execute(query)
+        documents=result.mappings().app()
+        return {
+            "documents": [dict(doc) for doc in documents]
+        }, 200
+
+    except Exception as e:
+        return {"error": str(e)}, 500
+
+
+@app.route("/dashboard/summary", methods=["GET"])
+def dashboard_summary():
+    try:
+        query = text("""
+            SELECT
+                COUNT(*) AS total,
+
+                COUNT(*) FILTER (
+                    WHERE expiry_date < CURRENT_DATE
+                ) AS expired,
+
+                COUNT(*) FILTER (
+                    WHERE expiry_date >= CURRENT_DATE
+                    AND expiry_date <= CURRENT_DATE + INTERVAL '30 days'
+                ) AS expiring_soon,
+
+                COUNT(*) FILTER (
+                    WHERE expiry_date > CURRENT_DATE + INTERVAL '30 days'
+                ) AS active
+
+            FROM documents
+        """)
+
+        result = db.session.execute(query)
+        summary = result.mappings().one()
+
+        return dict(summary), 200
+
+    except Exception as e:
+        return {"error": str(e)}, 500
+
 if __name__ == "__main__":
     app.run(debug=True)
