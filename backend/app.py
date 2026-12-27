@@ -54,7 +54,7 @@ def get_documents():
         
         return{"documents":[dict(doc) for doc in documents]},200
     except Exception as e:
-        return {"error", str(e)},500
+        return {"error": str(e)},500
     
 @app.route("/documents",methods=["POST"])
 def add_document():
@@ -164,8 +164,8 @@ def get_expire_status():
             FROM documents
             ORDER BY expiry_date ASC   
                    """)
-        result=db.sessin.execute(query)
-        documents=result.mappings().app()
+        result=db.session.execute(query)
+        documents=result.mappings().all()
         return {
             "documents": [dict(doc) for doc in documents]
         }, 200

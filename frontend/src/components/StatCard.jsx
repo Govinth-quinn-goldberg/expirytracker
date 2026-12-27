@@ -1,4 +1,3 @@
-
 function StatCard({ title, count, description }) {
   return (
     <div className="stat-card">

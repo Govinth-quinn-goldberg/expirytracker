@@ -42,7 +42,8 @@
 // }
 // export default App;
 
-import { useState } from "react";
+import { useState,useEffect } from "react";
+import CalendarPage from "./pages/CalendarPage";
 import Sidebar from "./components/Sidebar";
 import StatCard from "./components/StatCard";
 import DocumentTable from "./components/DocumentTable";
@@ -50,34 +51,72 @@ import AddDocument from "./components/AddDocument";
 import "./App.css";
 
 function App() {
+
   const [showForm, setShowForm] = useState(false);
-  function handleAddDocument(newDoc) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+//   function handleAddDocument(newDoc) {
+//   const today = new Date();
+//   today.setHours(0, 0, 0, 0);
 
-  const expiry = new Date(newDoc.expiry_date + "T00:00:00");
-  const daysLeft = Math.ceil(
-    (expiry - today) / (1000 * 60 * 60 * 24)
-  );
+//   const expiry = new Date(newDoc.expiry_date + "T00:00:00");
+//   const daysLeft = Math.ceil(
+//     (expiry - today) / (1000 * 60 * 60 * 24)
+//   );
 
-  let status = "Valid";
+//   let status = "Valid";
 
-  if (daysLeft < 0) {
-    status = "Expired";
-  } else if (daysLeft <= 30) {
-    status = "Expiring Soon";
+//   if (daysLeft < 0) {
+//     status = "Expired";
+//   } else if (daysLeft <= 30) {
+//     status = "Expiring Soon";
+//   }
+
+//   const document = {
+//     ...newDoc,
+//     id: Date.now(),
+//     status: status
+//   };
+
+//   setDocuments((prev) => [...prev, document]);
+//   setShowForm(false);
+// }
+const handleAddDocument = async (newDoc) => {
+  try {
+    const response = await fetch("/documents", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        name: newDoc.name,
+        category: newDoc.category,
+        issue_date: newDoc.issue_date,
+        expiry_date: newDoc.expiry_date
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Failed to add document");
+    }
+
+    alert("Document added successfully!");
+
+    // Fetch the updated document list
+    const updatedResponse = await fetch("/documents");
+    const updatedData = await updatedResponse.json();
+
+    setDocuments(updatedData.documents);
+
+  } catch (error) {
+    console.log(error);
+    alert(error.message);
   }
-
-  const document = {
-    ...newDoc,
-    id: Date.now(),
-    status: status
-  };
-
-  setDocuments((prev) => [...prev, document]);
-  setShowForm(false);
-}
-
+};
+  useEffect(() => {fetch("/documents").then(response => response.json())
+    .then(data => { setDocuments(data.documents);})
+    .catch(error => console.log(error));
+  }, []);
   const [documents, setDocuments] = useState([  
     {
       id: 1,
@@ -101,6 +140,17 @@ function App() {
       status: "Expired"
     }
   ]);
+  
+const totalDocuments = documents.length;
+const expiringSoon = documents.filter(
+  (doc) => doc.status === "Expiring Soon"
+).length;
+const expired = documents.filter(
+  (doc) => doc.status === "Expired"
+).length;
+const valid = documents.filter(
+  (doc) => doc.status === "Valid"
+).length;
 
   function handleDelete(id) {
     setDocuments(
@@ -113,29 +163,65 @@ function App() {
       `Document: ${doc.name}\nExpiry: ${doc.expiry_date}`
     );
   }
+  const [activePage, setActivePage] = useState("dashboard");
 
   return (
     <div className="app">
-      <Sidebar />
+      <Sidebar activePage={activePage}onNavigate={setActivePage}/>
 
       <main className="main-content">
-
+      {activePage === "calendar" ? (
+    <CalendarPage documents={documents} />
+  ) : (
+    <>
         <div className="dashboard-header">
           <div>
             <h1>Dashboard</h1>
             <p>Welcome back! Here's your document overview.</p>
           </div>
 
-          <button className="add-btn">+ Add Document</button>
+          {/* <button className="add-btn">+ Add Document</button> */}
+          <button className="add-btn" onClick={() => setShowForm(true)}>
+            + Add Document
+          </button>
+          {showForm && (<AddDocument onAdd={handleAddDocument}onClose={() => setShowForm(false)}/>)}
         </div>
 
-        <div className="stats-container">
+        {/* <div className="stats-container">
           <StatCard title="Total Documents" count="24" description="Documents stored" />
           <StatCard title="Expiring Soon" count="05" description="Within 30 days" />
           <StatCard title="Expired" count="03" description="Need attention" />
           <StatCard title="Valid Documents" count="16" description="Currently active" />
         </div>
+         */}
+        
+<div className="stats-container">
 
+  <StatCard
+    title="Total Documents"
+    count={totalDocuments}
+    description="Documents stored"
+  />
+
+  <StatCard
+    title="Expiring Soon"
+    count={expiringSoon}
+    description="Within 30 days"
+  />
+
+  <StatCard
+    title="Expired"
+    count={expired}
+    description="Need attention"
+  />
+
+  <StatCard
+    title="Valid Documents"
+    count={valid}
+    description="Currently active"
+  />
+
+</div>
         <section className="documents-section">
           <h2>Recent Documents</h2>
           <p>Your recently added documents</p>
@@ -145,13 +231,12 @@ function App() {
             onDelete={handleDelete}
             onView={handleView}
           />
-          <button className="add-btn" onClick={() => setShowForm(true)}>
-            + Add Document
-          </button>
-          {showForm && (<AddDocument onAdd={handleAddDocument}onClose={() => setShowForm(false)}/>)}
+          
         </section>
+        </> )}
       </main>
     </div>
+    
   );
 }
 
