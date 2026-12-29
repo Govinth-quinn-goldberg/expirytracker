@@ -9,7 +9,7 @@ services:
     environment:
       DB_HOST: host.docker.internal
     volumes:
-      - ./backend/uploads:/app/uploads
+      expirytrack_uploads: 
 
   frontend:
     build: ./frontend
